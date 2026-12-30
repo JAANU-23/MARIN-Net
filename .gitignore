@@ -1,0 +1,36 @@
+# Datasets (download separately from Zenodo DOI 10.5281/zenodo.15298010)
+datasets/
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Training checkpoints, TensorBoard logs & temp outputs
+outputs/
+weights/
+logs/
+submits/
+*.pt
+*.pth
+*.th
+*.ckpt
+events.out.tfevents.*
+
+# Python / venv / bytecode
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep real benchmark & ablation summaries tracked!
+!results/
+!results/*.json
+!results/*.csv
+!results/*.md
+!results/*.tex

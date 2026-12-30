@@ -1,0 +1,131 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "1. Smoke Test & Complexity Benchmark",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/smoke_test.py",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "2. Train SpecWave-CBDNet (PALSAR)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/train.py",
+            "args": [
+                "--exp", "B7_SpecWave_CBDNet_Full",
+                "--data_dir", "datasets/train/palsar",
+                "--tag", "palsar",
+                "--epochs", "60",
+                "--batch_size", "8",
+                "--seed", "42"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "3. Train SpecWave-CBDNet (Sentinel-1)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/train.py",
+            "args": [
+                "--exp", "B7_SpecWave_CBDNet_Full",
+                "--data_dir", "datasets/train/sentinel",
+                "--tag", "sentinel",
+                "--epochs", "60",
+                "--batch_size", "8",
+                "--seed", "42"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "4. Eval In-Domain (PALSAR -> PALSAR)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/test.py",
+            "args": [
+                "--exp", "B7_SpecWave_CBDNet_Full",
+                "--ckpt", "outputs/B7_SpecWave_CBDNet_Full_palsar/best_model.pt",
+                "--test_dir", "datasets/test/palsar",
+                "--val_dir", "datasets/train/palsar",
+                "--tta", "--postproc", "--tune_threshold", "--save_preds"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "5. Cross-Dataset Eval (PALSAR -> Sentinel-1)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/test.py",
+            "args": [
+                "--exp", "B7_SpecWave_CBDNet_Full",
+                "--ckpt", "outputs/B7_SpecWave_CBDNet_Full_palsar/best_model.pt",
+                "--test_dir", "datasets/test/sentinel",
+                "--val_dir", "datasets/train/palsar",
+                "--tta", "--postproc", "--tune_threshold", "--save_preds"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "6. Eval In-Domain (Sentinel-1 -> Sentinel-1)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/test.py",
+            "args": [
+                "--exp", "B7_SpecWave_CBDNet_Full",
+                "--ckpt", "outputs/B7_SpecWave_CBDNet_Full_sentinel/best_model.pt",
+                "--test_dir", "datasets/test/sentinel",
+                "--val_dir", "datasets/train/sentinel",
+                "--tta", "--postproc", "--tune_threshold", "--save_preds"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "7. Cross-Dataset Eval (Sentinel-1 -> PALSAR)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/test.py",
+            "args": [
+                "--exp", "B7_SpecWave_CBDNet_Full",
+                "--ckpt", "outputs/B7_SpecWave_CBDNet_Full_sentinel/best_model.pt",
+                "--test_dir", "datasets/test/palsar",
+                "--val_dir", "datasets/train/sentinel",
+                "--tta", "--postproc", "--tune_threshold", "--save_preds"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "8. Full Ablation Study (PALSAR + Cross-Sensor)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_ablation.py",
+            "args": [
+                "--train_dir", "datasets/train/palsar",
+                "--test_dir", "datasets/test/palsar",
+                "--cross_test_dir", "datasets/test/sentinel",
+                "--tag", "palsar",
+                "--epochs", "60",
+                "--batch_size", "8",
+                "--seed", "42"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "9. Full Ablation & Table III Baselines (Sentinel-1)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_ablation.py",
+            "args": [
+                "--train_dir", "datasets/train/sentinel",
+                "--test_dir", "datasets/test/sentinel",
+                "--cross_test_dir", "datasets/test/palsar",
+                "--experiments", "C_UNet", "C_DLinkNet34", "C_DeepLabV3_R34", "A0_Orig_CBDNet_DiceBCE_Adam", "B7_SpecWave_CBDNet_Full", "B8_SpecWave_CBDNet_CrossSensor",
+                "--tag", "sentinel",
+                "--epochs", "60",
+                "--batch_size", "8",
+                "--seed", "42"
+            ],
+            "console": "integratedTerminal"
+        }
+    ]
+}

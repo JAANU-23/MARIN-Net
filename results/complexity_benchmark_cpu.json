@@ -1,0 +1,122 @@
+[
+  {
+    "Experiment": "A0_Orig_CBDNet_DiceBCE_Adam",
+    "params_M": 31.445249,
+    "trainable_M": 31.445249,
+    "macs_G": 6.645665792,
+    "flops_G": 13.291331584,
+    "size_MB": 119.95410537719727,
+    "cpu_ms_mean": 57.10142501629889,
+    "cpu_ms_std": 1.9652127160663846
+  },
+  {
+    "Experiment": "A1_Orig_CBDNet_V5_HCB",
+    "params_M": 32.25677,
+    "trainable_M": 32.25677,
+    "macs_G": 6.69304832,
+    "flops_G": 13.38609664,
+    "size_MB": 123.04981231689453,
+    "cpu_ms_mean": 54.90947497310117,
+    "cpu_ms_std": 1.3443563838993926
+  },
+  {
+    "Experiment": "A2_Orig_CBDNet_V6_HCB_LTB_AG",
+    "params_M": 34.479464,
+    "trainable_M": 34.479464,
+    "macs_G": 6.882021376,
+    "flops_G": 13.764042752,
+    "size_MB": 131.52871704101562,
+    "cpu_ms_mean": 65.07249997230247,
+    "cpu_ms_std": 1.8038609994865908
+  },
+  {
+    "Experiment": "C_UNet",
+    "params_M": 7.763041,
+    "trainable_M": 7.763041,
+    "macs_G": 12.071206912,
+    "flops_G": 24.142413824,
+    "size_MB": 29.613651275634766,
+    "cpu_ms_mean": 51.780062494799495,
+    "cpu_ms_std": 0.7491727488211019
+  },
+  {
+    "Experiment": "C_DLinkNet34",
+    "params_M": 31.096129,
+    "trainable_M": 31.096129,
+    "macs_G": 6.644826112,
+    "flops_G": 13.289652224,
+    "size_MB": 118.62231826782227,
+    "cpu_ms_mean": 47.630387532990426,
+    "cpu_ms_std": 1.277499560935599
+  },
+  {
+    "Experiment": "C_DeepLabV3_R34",
+    "params_M": 23.268801,
+    "trainable_M": 23.268801,
+    "macs_G": 4.907409408,
+    "flops_G": 9.814818816,
+    "size_MB": 88.76343154907227,
+    "cpu_ms_mean": 34.26331249647774,
+    "cpu_ms_std": 0.5679951937173525
+  },
+  {
+    "Experiment": "B1_LiteCBD_DiceBCE_Adam",
+    "params_M": 1.083457,
+    "trainable_M": 1.083457,
+    "macs_G": 0.439328768,
+    "flops_G": 0.878657536,
+    "size_MB": 4.133060455322266,
+    "cpu_ms_mean": 31.745374988531694,
+    "cpu_ms_std": 3.212792790856808
+  },
+  {
+    "Experiment": "B4a_LiteCBD_HCB_Static",
+    "params_M": 1.322946,
+    "trainable_M": 1.322946,
+    "macs_G": 0.453419008,
+    "flops_G": 0.906838016,
+    "size_MB": 5.046638488769531,
+    "cpu_ms_mean": 30.693399981828406,
+    "cpu_ms_std": 0.9804314932543378
+  },
+  {
+    "Experiment": "B4b_LiteCBD_HCB_Dynamic",
+    "params_M": 1.372353,
+    "trainable_M": 1.372353,
+    "macs_G": 0.45346816,
+    "flops_G": 0.90693632,
+    "size_MB": 5.235111236572266,
+    "cpu_ms_mean": 33.48964999895543,
+    "cpu_ms_std": 0.6925522156562707
+  },
+  {
+    "Experiment": "B5_LiteCBD_DynHCB_LTB",
+    "params_M": 1.915841,
+    "trainable_M": 1.915841,
+    "macs_G": 0.489119744,
+    "flops_G": 0.978239488,
+    "size_MB": 7.308353424072266,
+    "cpu_ms_mean": 36.53208748437464,
+    "cpu_ms_std": 2.7044977687618035
+  },
+  {
+    "Experiment": "B6_LiteCBD_DynHCB_LTB_WDSG",
+    "params_M": 2.715329,
+    "trainable_M": 2.715329,
+    "macs_G": 0.519942144,
+    "flops_G": 1.039884288,
+    "size_MB": 10.358158111572266,
+    "cpu_ms_mean": 59.94090004242025,
+    "cpu_ms_std": 2.7685116868371153
+  },
+  {
+    "Experiment": "B7_SpecWave_CBDNet_Full",
+    "params_M": 2.715329,
+    "trainable_M": 2.715329,
+    "macs_G": 0.519942144,
+    "flops_G": 1.039884288,
+    "size_MB": 10.358158111572266,
+    "cpu_ms_mean": 50.616762484423816,
+    "cpu_ms_std": 0.7026481559134111
+  }
+]
