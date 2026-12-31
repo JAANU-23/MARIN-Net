@@ -11,6 +11,7 @@ Fixes all bugs in original framework.py:
 - Supports drop-at-inference auxiliary edge supervision cleanly
 """
 
+import copy
 import json
 import math
 import os
@@ -26,6 +27,29 @@ from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 
 from metrics import SegmentationMetrics, format_metrics_block, morphological_postprocess
+
+
+class ModelEMA:
+    """Exponential Moving Average of model weights (improves generalization & stability)."""
+
+    def __init__(self, model: nn.Module, decay: float = 0.995):
+        self.ema = copy.deepcopy(model).eval()
+        for p in self.ema.parameters():
+            p.requires_grad_(False)
+        self.decay = decay
+        self.updates = 0
+
+    @torch.no_grad()
+    def update(self, model: nn.Module):
+        self.updates += 1
+        # Gentle decay ramp early in training so random/new heads adapt quickly
+        d = self.decay * (1.0 - math.exp(-self.updates / 20.0))
+        msd = model.state_dict()
+        for k, v in self.ema.state_dict().items():
+            if v.dtype.is_floating_point:
+                v.mul_(d).add_(msd[k].detach(), alpha=1.0 - d)
+            else:
+                v.copy_(msd[k])
 
 
 def seed_everything(seed: int = 42):
@@ -171,6 +195,9 @@ class Trainer:
         warmup_epochs: int = 5,
         patience: int = 12,
         grad_clip: float = 1.0,
+        use_ema: bool = False,
+        ema_decay: float = 0.995,
+        use_amp: bool = True,
         device: Optional[torch.device] = None,
         use_tensorboard: bool = True,
     ):
@@ -181,6 +208,9 @@ class Trainer:
         self.total_epochs = total_epochs
         self.patience = patience
         self.grad_clip = grad_clip
+        self.use_amp = bool(use_amp and self.device.type == "cuda")
+        self.scaler = torch.amp.GradScaler("cuda", enabled=self.use_amp) if self.use_amp else None
+        self.ema = ModelEMA(self.model, decay=ema_decay) if use_ema else None
 
         self.run_dir = Path(out_dir) / exp_name
         self.ckpt_path = self.run_dir / "best_model.pt"
@@ -212,17 +242,29 @@ class Trainer:
             masks = masks.to(self.device)
             self.optimizer.zero_grad(set_to_none=True)
 
-            out = self.model(imgs, return_aux=True)
-            if isinstance(out, tuple):
-                logits, edge_logits = out
-                loss = self.criterion(logits, masks, edge_logits=edge_logits)
-            else:
-                loss = self.criterion(out, masks)
+            with torch.amp.autocast("cuda", enabled=self.use_amp):
+                out = self.model(imgs, return_aux=True)
+                if isinstance(out, tuple):
+                    logits, edge_logits = out
+                    loss = self.criterion(logits, masks, edge_logits=edge_logits)
+                else:
+                    loss = self.criterion(out, masks)
 
-            loss.backward()
-            if self.grad_clip > 0:
-                torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
-            self.optimizer.step()
+            if self.scaler is not None:
+                self.scaler.scale(loss).backward()
+                if self.grad_clip > 0:
+                    self.scaler.unscale_(self.optimizer)
+                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
+                self.scaler.step(self.optimizer)
+                self.scaler.update()
+            else:
+                loss.backward()
+                if self.grad_clip > 0:
+                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
+                self.optimizer.step()
+
+            if self.ema is not None:
+                self.ema.update(self.model)
 
             total_loss += float(loss.item())
             n_batches += 1
@@ -241,8 +283,9 @@ class Trainer:
             cur_lr = self.scheduler.step(epoch) if self.scheduler is not None else self.optimizer.param_groups[0]["lr"]
 
             train_loss = self._train_one_epoch(train_loader)
+            eval_model = self.ema.ema if self.ema is not None else self.model
             val_out = evaluate_loader(
-                self.model, val_loader, criterion=self.criterion, device=self.device, compute_bf1=True
+                eval_model, val_loader, criterion=self.criterion, device=self.device, compute_bf1=True
             )
             vm = val_out["metrics"]
             val_loss = val_out["loss"]
@@ -287,9 +330,10 @@ class Trainer:
                 torch.save(
                     {
                         "epoch": epoch,
-                        "model_state_dict": self.model.state_dict(),
+                        "model_state_dict": eval_model.state_dict(),
                         "val_metrics": vm,
                         "fusion_info": fusion_info,
+                        "used_ema": self.ema is not None,
                     },
                     self.ckpt_path,
                 )

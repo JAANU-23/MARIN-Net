@@ -52,7 +52,14 @@ def main():
 
     model = build_model(cfg["arch"], **cfg["model_kwargs"])
     ckpt = torch.load(args.ckpt, map_location=device, weights_only=False)
-    model.load_state_dict(ckpt["model_state_dict"])
+    sd = ckpt["model_state_dict"]
+    # Backward compatibility for checkpoints trained with BatchNorm2d in ASPP global pool
+    if "center.global_path.pool.2.running_mean" in sd and hasattr(model, "center") and hasattr(model.center, "global_path"):
+        pool_layer = model.center.global_path.pool[2]
+        if isinstance(pool_layer, torch.nn.GroupNorm):
+            model.center.global_path.pool[2] = torch.nn.BatchNorm2d(pool_layer.num_channels)
+            print("[INFO] Legacy checkpoint detected: using BatchNorm2d in ASPPLite.pool for exact weight match.")
+    model.load_state_dict(sd)
     model = model.to(device).eval()
 
     test_pairs = discover_pairs(args.test_dir)

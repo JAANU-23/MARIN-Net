@@ -246,6 +246,33 @@ def infer_oil_pixel_polarity(pairs: List[Tuple[str, str, str]], sample_n: int = 
     }
 
 
+def compute_auto_focal_alpha(
+    pairs: List[Tuple[str, str, str]], oil_pixel_value: int = 255, sample_n: int = 200
+) -> float:
+    """Computes class-balanced Focal alpha from the training split foreground ratio.
+
+    PALSAR (~9.6% oil) -> alpha ~ 0.78; Sentinel-1 (~24.2% oil) -> alpha ~ 0.63.
+    Prevents over-predicting oil (hurting Precision/IoU) on higher-foreground sensors.
+    """
+    n = min(sample_n, len(pairs))
+    if n == 0:
+        return 0.75
+    step = max(1, len(pairs) // n)
+    fg_fracs = []
+    for _, _, mp in pairs[::step][:n]:
+        m = cv2.imread(mp, cv2.IMREAD_GRAYSCALE)
+        if m is None:
+            continue
+        fg = (m < 128).mean() if oil_pixel_value == 0 else (m >= 128).mean()
+        fg_fracs.append(float(fg))
+    if not fg_fracs:
+        return 0.75
+    fg_ratio = float(np.mean(fg_fracs))
+    # Map foreground ratio cleanly: PALSAR (~9.6% oil) -> ~0.69; Sentinel-1 (~24.2% oil) -> ~0.60
+    alpha = 0.75 - 0.60 * fg_ratio
+    return float(min(max(alpha, 0.50), 0.78))
+
+
 class SyntheticSARDataset(Dataset):
     """ONLY for pipeline smoke-testing & debugging when real SOS data isn't present yet.
 

@@ -118,5 +118,45 @@
     "size_MB": 10.358158111572266,
     "cpu_ms_mean": 50.616762484423816,
     "cpu_ms_std": 0.7026481559134111
+  },
+  {
+    "Experiment": "M0_EffB0_Plain_Add",
+    "params_M": 4.635821,
+    "trainable_M": 4.635821,
+    "macs_G": 0.740035072,
+    "flops_G": 1.480070144,
+    "size_MB": 17.684253692626953,
+    "cpu_ms_mean": 57.21008335240185,
+    "cpu_ms_std": 5.525951393881184
+  },
+  {
+    "Experiment": "M1_EffB0_AttGate",
+    "params_M": 5.495153,
+    "trainable_M": 5.495153,
+    "macs_G": 0.821449216,
+    "flops_G": 1.642898432,
+    "size_MB": 20.962345123291016,
+    "cpu_ms_mean": 71.58454996533692,
+    "cpu_ms_std": 7.907627999172141
+  },
+  {
+    "Experiment": "M2_EffB0_HCB_Static_WDSG",
+    "params_M": 5.48199,
+    "trainable_M": 5.48199,
+    "macs_G": 0.805554176,
+    "flops_G": 1.611108352,
+    "size_MB": 20.912132263183594,
+    "cpu_ms_mean": 84.03048334488024,
+    "cpu_ms_std": 4.77096172950256
+  },
+  {
+    "Experiment": "M3_MARIN_Net_v2_Full",
+    "params_M": 5.531397,
+    "trainable_M": 5.531397,
+    "macs_G": 0.805603328,
+    "flops_G": 1.611206656,
+    "size_MB": 21.100605010986328,
+    "cpu_ms_mean": 54.62398329594483,
+    "cpu_ms_std": 4.070284708141015
   }
 ]

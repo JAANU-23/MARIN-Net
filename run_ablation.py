@@ -19,7 +19,7 @@ from typing import Dict, List
 from torch.utils.data import DataLoader
 
 from configs.experiments import DEFAULT_ABLATION_ORDER, EXPERIMENTS
-from data import SOSDataset, discover_pairs, infer_oil_pixel_polarity, split_train_val
+from data import SOSDataset, compute_auto_focal_alpha, discover_pairs, infer_oil_pixel_polarity, split_train_val
 from framework import Trainer, evaluate_loader, get_device, seed_everything
 from losses import build_loss
 from metrics import sweep_best_threshold
@@ -81,6 +81,8 @@ def main():
     parser.add_argument("--patience", type=int, default=12)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--oil_pixel_value", type=int, default=-1)
+    parser.add_argument("--auto_alpha", action="store_true")
+    parser.add_argument("--num_workers", type=int, default=0)
     parser.add_argument("--out_dir", type=str, default="outputs")
     parser.add_argument("--results_dir", type=str, default="results")
     parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "cuda"])
@@ -94,9 +96,9 @@ def main():
     oil_px = args.oil_pixel_value
     if oil_px == -1:
         oil_px = int(infer_oil_pixel_polarity(train_all)["suggested_oil_pixel_value"])
-    print(f"[INFO] Using oil_pixel_value={oil_px} | device={device} | seed={args.seed}")
-
     train_pairs, val_pairs = split_train_val(train_all, val_ratio=args.val_ratio, seed=args.seed)
+    focal_alpha = compute_auto_focal_alpha(train_pairs, oil_pixel_value=oil_px) if args.auto_alpha else None
+    print(f"[INFO] oil_pixel_value={oil_px} | auto_alpha={focal_alpha} | device={device} | seed={args.seed}")
     res_dir = Path(args.results_dir)
     res_dir.mkdir(parents=True, exist_ok=True)
     rows: List[Dict] = []
@@ -117,15 +119,15 @@ def main():
             train_ds,
             batch_size=args.batch_size,
             shuffle=True,
-            num_workers=0,
+            num_workers=args.num_workers,
             drop_last=(len(train_ds) > args.batch_size),
         )
-        va_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=0)
-        te_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, num_workers=0)
+        va_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers)
+        te_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers)
 
         model = build_model(cfg["arch"], **cfg["model_kwargs"])
         prof = profile_model(model, input_size=(1, 3, args.img_size, args.img_size), warmup=3, runs=15)
-        criterion = build_loss(cfg["loss"])
+        criterion = build_loss(cfg["loss"], alpha=focal_alpha)
 
         trainer = Trainer(
             model=model,
@@ -137,6 +139,7 @@ def main():
             lr=cfg["lr"],
             total_epochs=args.epochs,
             patience=args.patience,
+            use_ema=cfg.get("ema", False),
             device=device,
         )
         summary = trainer.fit(tr_loader, va_loader, verbose=True)

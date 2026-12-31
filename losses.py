@@ -194,17 +194,26 @@ class HybridOilSpillLoss(nn.Module):
         return total
 
 
-def build_loss(name: str, **kwargs) -> nn.Module:
+def build_loss(name: str, alpha: Optional[float] = None, **kwargs) -> nn.Module:
     key = name.lower()
     if key == "dice_bce":
         return DiceBCELoss(**kwargs)
     if key == "focal_dice":
+        if alpha is not None:
+            kwargs["alpha"] = alpha
         return FocalDiceLoss(**kwargs)
     if key == "hybrid":
+        if alpha is not None:
+            kwargs["alpha"] = alpha
         return HybridOilSpillLoss(**kwargs)
     if key == "enhanced":
         # Matches V6 enhanced loss (Focal + Dice + Boundary)
         return HybridOilSpillLoss(
-            focal_weight=0.7, dice_weight=0.7, lovasz_weight=0.0, boundary_weight=0.3, aux_edge_weight=0.2
+            focal_weight=0.7,
+            dice_weight=0.7,
+            lovasz_weight=0.0,
+            boundary_weight=0.3,
+            aux_edge_weight=0.2,
+            alpha=0.75 if alpha is None else alpha,
         )
     raise ValueError(f"Unknown loss '{name}'. Available: dice_bce, focal_dice, enhanced, hybrid")
